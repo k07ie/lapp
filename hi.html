@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(15, 32, 39, 0.9);
+            border: 2px solid #2c8a7e;
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff6b9d;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(255, 107, 157, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a0d8d8;
+            margin-bottom: 40px;
+            font-size: 0.95em;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            color: #a0d8d8;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #2c8a7e;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(255, 107, 157, 0.3);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #ff6b9d, #ff4757);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background: rgba(160, 216, 216, 0.15);
+            color: #a0d8d8;
+            border: 2px solid #a0d8d8;
+        }
+
+        .reset-btn:hover {
+            background: rgba(160, 216, 216, 0.25);
+        }
+
+        .result-container {
+            margin-top: 50px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        .result-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .result-label {
+            color: #a0d8d8;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 4em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b9d, #ffa502);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(255, 107, 157, 0.2);
+            margin: 20px 0;
+            animation: pulse 0.6s ease;
+        }
+
+        .result-message {
+            color: #a0d8d8;
+            font-size: 1.1em;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        .result-message.perfect {
+            color: #ff6b9d;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 1px solid #2c8a7e;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #ffa502);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 15px rgba(255, 107, 157, 0.5);
+        }
+
+        .heart {
+            display: inline-block;
+            margin: 0 8px;
+            animation: heartbeat 1.2s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0; transform: scale(0.8); }
+            50% { opacity: 1; }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .names-display {
+            color: #a0d8d8;
+            margin: 20px 0;
+            font-size: 1em;
+            word-break: break-word;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .result-value {
+                font-size: 3em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><span class="heart">💕</span>Love Match<span class="heart">💕</span></h1>
+        <p class="subtitle">Calculate Your Compatibility</p>
+
+        <div class="input-group">
+            <label for="name1">Your Name</label>
+            <input type="text" id="name1" placeholder="Enter first name" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label for="name2">Their Name</label>
+            <input type="text" id="name2" placeholder="Enter second name" autocomplete="off">
+        </div>
+
+        <div class="button-group">
+            <button class="calculate-btn" onclick="calculateLove()">Calculate</button>
+            <button class="reset-btn" onclick="resetForm()">Reset</button>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <span class="result-label">Compatibility Score</span>
+            <div class="names-display" id="namesDisplay"></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="result-value" id="resultValue">0%</div>
+            <p class="result-message" id="resultMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        const keyurName = "keyur";
+        const deepaliNames = ["deepali", "deeps", "reena", "deepu"];
+
+        const messages = {
+            100: "💯 Perfect Match! Unconditional Love! 💯",
+            80: "🔥 Amazing Connection! 🔥",
+            60: "😊 Great Vibes! 😊",
+            40: "💭 Potential Here! 💭",
+            20: "🤔 Give It a Chance! 🤔",
+            0: "❓ You Never Know! ❓"
+        };
+
+        function normalizeInput(input) {
+            return input.toLowerCase().trim();
+        }
+
+        function isKeyurAndDeepali(name1, name2) {
+            const norm1 = normalizeInput(name1);
+            const norm2 = normalizeInput(name2);
+
+            const isKeyur = norm1 === keyurName || norm2 === keyurName;
+            const isDeepali = deepaliNames.includes(norm1) || deepaliNames.includes(norm2);
+
+            return isKeyur && isDeepali;
+        }
+
+        function calculateCompatibility(name1, name2) {
+            if (isKeyurAndDeepali(name1, name2)) {
+                return 100;
+            }
+
+            // Fun algorithm for other names
+            const combined = (name1 + name2).toLowerCase();
+            let hash = 0;
+
+            for (let i = 0; i < combined.length; i++) {
+                const char = combined.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+
+            return Math.abs(hash % 101);
+        }
+
+        function getMessageByScore(score) {
+            if (score === 100) return messages[100];
+            if (score >= 80) return messages[80];
+            if (score >= 60) return messages[60];
+            if (score >= 40) return messages[40];
+            if (score >= 20) return messages[20];
+            return messages[0];
+        }
+
+        function calculateLove() {
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+
+            if (!name1 || !name2) {
+                alert('Please enter both names!');
+                return;
+            }
+
+            if (normalizeInput(name1) === normalizeInput(name2)) {
+                alert('Please enter two different names!');
+                return;
+            }
+
+            const score = calculateCompatibility(name1, name2);
+            displayResult(name1, name2, score);
+        }
+
+        function displayResult(name1, name2, score) {
+            const resultContainer = document.getElementById('resultContainer');
+            const resultValue = document.getElementById('resultValue');
+            const progressFill = document.getElementById('progressFill');
+            const resultMessage = document.getElementById('resultMessage');
+            const namesDisplay = document.getElementById('namesDisplay');
+
+            namesDisplay.textContent = `${name1} 💕 ${name2}`;
+
+            // Animate the progress bar
+            setTimeout(() => {
+                progressFill.style.width = score + '%';
+            }, 100);
+
+            // Animate the percentage
+            let currentScore = 0;
+            const increment = score / 50;
+            const interval = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= score) {
+                    currentScore = score;
+                    clearInterval(interval);
+                }
+                resultValue.textContent = Math.floor(currentScore) + '%';
+            }, 10);
+
+            const message = getMessageByScore(score);
+            resultMessage.textContent = message;
+
+            if (score === 100) {
+                resultMessage.classList.add('perfect');
+            } else {
+                resultMessage.classList.remove('perfect');
+            }
+
+            resultContainer.classList.add('show');
+        }
+
+        function resetForm() {
+            document.getElementById('name1').value = '';
+            document.getElementById('name2').value = '';
+            document.getElementById('resultContainer').classList.remove('show');
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('name1').focus();
+        }
+
+        // Allow Enter key to calculate
+        document.getElementById('name1').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                document.getElementById('name2').focus();
+            }
+        });
+
+        document.getElementById('name2').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateLove();
+            }
+        });
+
+        // Focus on first input on load
+        document.getElementById('name1').focus();
+    </script>
+</body>
+</html>
